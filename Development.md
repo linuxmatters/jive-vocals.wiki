@@ -16,6 +16,9 @@ just setup
 # Build (never use go build directly - requires CGO + version injection)
 just build
 
+# Build and open the window, with recordings if you name them
+just run
+
 # Run unit tests
 just test
 
@@ -28,6 +31,15 @@ just integrationtest
 # Install to ~/.local/bin
 just install
 ```
+
+## Packages
+
+GoReleaser makes the deb, rpm and Arch packages from `.goreleaser.yaml`. The scripts in `packaging/` make the other two:
+
+- `flatpak.sh` puts the files of the deb in a Flatpak. `verify-flatpak.sh` installs it, processes a recording in the terminal and in the window, and opens the file chooser.
+- `macos.sh` puts the executable in an application bundle with an ad-hoc signature, then runs `--version` from inside it.
+
+The build job runs both for each pull request and keeps the packages as artefacts of the run.
 
 ## Bounded worker execution
 
@@ -48,5 +60,5 @@ The root `justfile` imports the managed Tailor commands with Go, CGO, and `ffmpe
 - `just lint` checks without changing source and includes local `govulncheck`. Use `just lint correct` only when you intend to tidy modules and format source.
 - The pinned GitHub Actions SARIF scan and release workflows remain repository-owned. The root `release` recipe overrides the generic recipe and keeps unprefixed `X.Y.Z` tags.
 - Run `just setup` explicitly to update the `ffmpeg-statigo` submodule and download libraries. Quality commands never run setup.
-- The Nix shell imports managed packages and hooks alongside the pinned `go_1_26` toolchain and native dependencies.
+- The Nix shell imports managed packages and hooks alongside the Go toolchain and native dependencies.
 - `.envrc` watches the Nix fragments and keeps manual reloads. Stage new Nix files in Git before normal flake evaluation, then approve `.envrc` with `direnv allow`.
